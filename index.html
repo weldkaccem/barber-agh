@@ -21,17 +21,27 @@ body{background:#080808;color:#fff}
 .btn{display:inline-block;background:linear-gradient(#ffd700,#d4af37);color:#000;padding:16px 38px;border-radius:50px;text-decoration:none;font-weight:800;margin:10px;box-shadow:0 10px 25px rgba(212,175,55,.4)}
 .btn2{background:#fff;box-shadow:0 10px 25px rgba(255,255,255,.2)}
 .wrap{max-width:600px;margin:auto;padding:20px;padding-bottom:100px}
-.card{background:#141414;border:1px solid #232323;padding:22px;border-radius:22px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.card h2{color:#ffd700;margin-bottom:14px;font-size:20px}
-.price{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px dashed #333;font-size:17px}
-.price:last-child{border:none}
-.price b{color:#ffd700}
-.vip{color:#000!important;background:#ffd700;padding:4px 10px;border-radius:20px;font-size:13px}
+.card{background:#141414;border:1px solid #232323;padding:22px;border-radius:22px;margin-bottom:18px}
+.card h2{color:#ffd700;margin-bottom:16px;font-size:20px}
+
+/* الأثمنة بحال التصويرة بالضبط */
+.prow{display:flex;justify-content:space-between;align-items:center;background:#1c1c22;border:1px solid #3a3a3a;border-radius:16px;padding:16px;margin-bottom:14px;direction:ltr}
+.prow .left{display:flex;align-items:center;gap:14px;direction:rtl}
+.icon{width:46px;height:46px;min-width:46px;border:1px solid #d4af37;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#111}
+.icon svg{width:28px;height:28px;fill:#d4af37}
+.prow .name{font-size:21px;font-weight:800;color:#fff}
+.prow .name small{display:block;font-size:14px;color:#777;font-weight:400;margin-top:2px}
+.prow .price{font-size:22px;font-weight:800;color:#d4af37;white-space:nowrap}
+.vip-row{position:relative;border-color:#8a6d00!important;margin-top:26px}
+.vip-badge{position:absolute;top:-15px;right:14px;background:linear-gradient(#f5d67a,#c9a227);color:#000;padding:5px 14px;border-radius:20px;font-size:14px;font-weight:800;box-shadow:0 5px 15px rgba(0,0,0,.5)}
+
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .gallery img{width:100%;height:150px;object-fit:cover;border-radius:16px}
 input,select{width:100%;padding:15px;margin:8px 0;border-radius:14px;border:1px solid #333;background:#1e1e1e;color:#fff;font-size:16px;outline:none}
-input:focus{border-color:#d4af37}
-.sticky{position:fixed;bottom:12px;left:12px;right:12px;z-index:99;background:#ffd700;color:#000;text-align:center;padding:16px;border-radius:50px;font-weight:900;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.hours{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px dashed #333}
+.hours b{color:#ffd700}
+.closed{color:#ff3b30!important}
+.sticky{position:fixed;bottom:12px;left:12px;right:12px;z-index:99;background:#ffd700;color:#000;text-align:center;padding:16px;border-radius:50px;font-weight:900;text-decoration:none}
 footer{text-align:center;padding:25px;color:#666;font-size:13px}
 </style>
 </head>
@@ -39,7 +49,7 @@ footer{text-align:center;padding:25px;color:#666;font-size:13px}
 <div class="hero">
 <div class="top">BEJAAD • MOROCCO</div>
 <div class="leds"><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div></div>
-<h1>BARBER<br>AGH ✂️</h1>
+<h1>BARBER<br>AGH 💈</h1>
 <div class="badge">⭐ 4.9 - أحسن حلاقة في BEJAAD</div>
 <p class="sub">حلاقة عصرية • لحية • تجربة VIP<br>نظافة، دقة، و ستايل ناضي</p>
 <a class="btn" href="https://wa.me/212604203028?text=سلام%20بغيت%20نحجز">احجز في واتساب</a><br>
@@ -53,20 +63,34 @@ footer{text-align:center;padding:25px;color:#666;font-size:13px}
 <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=500">
 <img src="https://images.unsplash.com/photo-1621605815971-fbc98d53ad31?w=500">
 </div></div>
-<div class="card"><h2>💈 الأثمنة</h2>
-<div class="price"><span>✂️ حلاقة</span><b>20 درهم</b></div>
-<div class="price"><span>🧔 لحية</span><b>15 درهم</b></div>
-<div class="price"><span>✂️🧔 حلاقة + لحية</span><b>25 درهم</b></div>
-<div class="price"><span>🎨 صباغة + حلاقة</span><b>120 درهم</b></div>
-<div class="price"><span>👑 VIP كامل <span class="vip">الأكثر طلبا</span></span><b>100 درهم</b></div>
+
+<div class="card"><h2>الأثمنة</h2>
+
+<div class="prow"><div class="left"><div class="icon"><svg viewBox="0 0 24 24"><path d="M6 3a3 3 0 1 0 2.8 4L18 16.5l-1.5 1.5L7.3 8.5A3 3 0 0 0 6 9a3 3 0 1 0 2.8 4L18 22.5 19.5 21 9.8 12.5A3 3 0 0 0 6 21a3 3 0 1 0 0-18zM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm0 14a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg></div><div class="name">حلاقة</div></div><div class="price">20 درهم</div></div>
+
+<div class="prow"><div class="left"><div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2C7 2 4 5 4 10c0 5 3 10 6 12 .5.3 1.2.5 2 .5s1.5-.2 2-.5c3-2 6-7 6-12 0-5-3-8-8-8zm0 15c-2 0-3.5-1.5-4-3.5C8.5 12 10 10 12 10s3.5 2 4 3.5C15.5 15.5 14 17 12 17zm-3-7a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0zm6 0a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0z"/></svg></div><div class="name">لحية</div></div><div class="price">15 درهم</div></div>
+
+<div class="prow"><div class="left"><div class="icon"><svg viewBox="0 0 24 24"><path d="M5 3a2.5 2.5 0 1 0 2.3 3.5L15 14l-1.2 1.2L6.3 8.5A2.5 2.5 0 0 0 5 9a2.5 2.5 0 1 0 2.3 3.5L15 20l-1.2 1.2L6.3 14.5A2.5 2.5 0 0 0 5 21a2.5 2.5 0 1 0 0-18zm0 2a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1zm0 12a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1zM18 2h4v4h-2V4h-2V2zm-1 5l2 2-1 1-2-2 1-1z"/></svg></div><div class="name">حلاقة + لحية</div></div><div class="price">25 درهم</div></div>
+
+<div class="prow"><div class="left"><div class="icon"><svg viewBox="0 0 24 24"><path d="M19.5 3.5l-11 11L5 21l1.5-4.5 11-11a2.1 2.1 0 0 1 2 0 2.1 2.1 0 0 1 0 2zM6 19l-1 3 3-1-2-2z"/></svg></div><div class="name">صباغة + حلاقة</div></div><div class="price">120 درهم</div></div>
+
+<div class="prow vip-row"><div class="vip-badge">الأكثر طلبا</div><div class="left"><div class="icon"><svg viewBox="0 0 24 24"><path d="M3 7l4 4 5-5 5 5 4-4v11H3V7zm2 10h14v2H5v-2zM12 4l-1 2h2L12 4z"/></svg></div><div class="name">VIP<small>خدمة مميزة</small></div></div><div class="price">100 درهم</div></div>
+
 </div>
+
 <div class="card"><h2>📅 احجز دابا</h2>
 <input id="name" placeholder="سميتك">
 <input id="phone" placeholder="رقم الهاتف ديالك">
 <select id="service"><option>حلاقة - 20 درهم</option><option>لحية - 15 درهم</option><option>حلاقة + لحية - 25 درهم</option><option>صباغة + حلاقة - 120 درهم</option><option>VIP - 100 درهم</option></select>
 <button class="btn" style="width:100%;border:none;cursor:pointer;font-size:17px" onclick="book()">تأكيد الحجز في واتساب ✅</button>
 </div>
-<div class="card"><h2>📍 فين كاينين؟</h2><p style="line-height:1.9;color:#ccc">BEJAAD - المغرب<br>🕐 محلولين كل نهار: <b style="color:#ffd700">09:00 - 20:00</b><br>📞 الهاتف: 0604203028</p></div>
+<div class="card"><h2>🕐 أوقات العمل</h2>
+<div class="hours"><span>الإثنين - الخميس</span><b>09:00 - 20:00</b></div>
+<div class="hours"><span>السبت - الأحد</span><b>09:00 - 20:00</b></div>
+<div class="hours"><span>🕌 الجمعة - الصباح</span><b>09:00 - 12:00</b></div>
+<div class="hours" style="border:none"><span>🕌 الجمعة - العشية</span><b class="closed">مسدودين</b></div>
+<p style="margin-top:12px;color:#ccc;line-height:1.7">📍 BEJAAD - المغرب<br>📞 الهاتف: 0604203028</p>
+</div>
 </div>
 <a class="sticky" href="https://wa.me/212604203028?text=سلام%20بغيت%20نحجز">احجز دابا في واتساب 💈</a>
 <footer>© 2026 حلاقة BARBER AGH - BEJAAD</footer>
