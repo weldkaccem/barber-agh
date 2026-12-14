@@ -3,54 +3,72 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>حلاقة BARBER AGH | BEJAAD</title>
+<title>BARBER AGH | BEJAAD</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#0a0a0a;color:#fff}
-.hero{background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.9)),url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900');background-size:cover;background-position:center;padding:70px 20px;text-align:center}
-.hero h1{font-size:56px;color:#d4af37}
-.hero p{font-size:18px;color:#eee;margin:15px 0;line-height:1.7}
-.btn{display:inline-block;background:#d4af37;color:#000;padding:16px 35px;border-radius:50px;text-decoration:none;font-weight:bold;margin:10px}
-.btn2{background:#fff}
-.wrap{max-width:600px;margin:auto;padding:20px}
-.card{background:#171717;border:1px solid #2a2a2a;padding:22px;border-radius:20px;margin-bottom:20px}
-.card h2{color:#d4af37;margin-bottom:12px}
-.price{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #333;font-size:17px}
-.gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
-.gallery img{width:100%;height:140px;object-fit:cover;border-radius:15px}
-input,select{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:none;font-size:16px}
-footer{text-align:center;padding:25px;color:#777}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+body{background:#080808;color:#fff}
+.hero{background:linear-gradient(rgba(0,0,0,.75),rgba(0,0,0,.95)),url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=900');background-size:cover;background-position:center;padding:18px 20px 45px;text-align:center}
+.top{font-size:12px;letter-spacing:3px;color:#d4af37}
+.leds{display:flex;justify-content:space-between;padding:12px 5px}
+.led{width:8px;height:8px;border-radius:50%;background:#ffd700;box-shadow:0 0 12px #ffd700;animation:led 1.2s infinite alternate}
+.led:nth-child(2n){background:#ff3b30;box-shadow:0 0 12px #ff3b30;animation-delay:.3s}
+.led:nth-child(3n){background:#00d4ff;box-shadow:0 0 12px #00d4ff;animation-delay:.6s}
+@keyframes led{from{opacity:.3}to{opacity:1}}
+.hero h1{font-size:58px;line-height:1.05;font-weight:900;color:#fff;animation:flicker 4s infinite}
+@keyframes flicker{0%,100%{opacity:1;text-shadow:0 0 15px #ffd700,0 0 30px #ffd700,0 0 60px #ffaa00}3%{opacity:.4;text-shadow:none}6%{opacity:1;text-shadow:0 0 20px #fff,0 0 40px #ffd700}50%{opacity:1;text-shadow:0 0 15px #ffd700,0 0 35px #ffd700}52%{opacity:.6}54%{opacity:1}}
+.hero .sub{margin:14px 0 5px;color:#ddd;font-size:17px;line-height:1.7}
+.hero .badge{display:inline-block;background:rgba(212,175,55,.15);border:1px solid #d4af37;color:#ffd700;padding:6px 14px;border-radius:20px;font-size:13px;margin:10px 0}
+.btn{display:inline-block;background:linear-gradient(#ffd700,#d4af37);color:#000;padding:16px 38px;border-radius:50px;text-decoration:none;font-weight:800;margin:10px;box-shadow:0 10px 25px rgba(212,175,55,.4)}
+.btn2{background:#fff;box-shadow:0 10px 25px rgba(255,255,255,.2)}
+.wrap{max-width:600px;margin:auto;padding:20px;padding-bottom:100px}
+.card{background:#141414;border:1px solid #232323;padding:22px;border-radius:22px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.card h2{color:#ffd700;margin-bottom:14px;font-size:20px}
+.price{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px dashed #333;font-size:17px}
+.price:last-child{border:none}
+.price b{color:#ffd700}
+.vip{color:#000!important;background:#ffd700;padding:4px 10px;border-radius:20px;font-size:13px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gallery img{width:100%;height:150px;object-fit:cover;border-radius:16px}
+input,select{width:100%;padding:15px;margin:8px 0;border-radius:14px;border:1px solid #333;background:#1e1e1e;color:#fff;font-size:16px;outline:none}
+input:focus{border-color:#d4af37}
+.sticky{position:fixed;bottom:12px;left:12px;right:12px;z-index:99;background:#ffd700;color:#000;text-align:center;padding:16px;border-radius:50px;font-weight:900;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+footer{text-align:center;padding:25px;color:#666;font-size:13px}
 </style>
 </head>
 <body>
 <div class="hero">
-<h1>BARBER AGH ✂️</h1>
-<p>أحسن حلاقة في BEJAAD<br>حلاقة عصرية - لحية - تجربة VIP</p>
+<div class="top">BEJAAD • MOROCCO</div>
+<div class="leds"><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div></div>
+<h1>BARBER<br>AGH ✂️</h1>
+<div class="badge">⭐ 4.9 - أحسن حلاقة في BEJAAD</div>
+<p class="sub">حلاقة عصرية • لحية • تجربة VIP<br>نظافة، دقة، و ستايل ناضي</p>
 <a class="btn" href="https://wa.me/212604203028?text=سلام%20بغيت%20نحجز">احجز في واتساب</a><br>
-<a class="btn btn2" href="tel:+212604203028">اتصل بنا 0604203028</a>
+<a class="btn btn2" href="tel:+212604203028">📞 0604203028</a>
+<div class="leds"><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led"></div></div>
 </div>
 <div class="wrap">
-<div class="card"><h2>خدمتنا</h2><div class="gallery">
+<div class="card"><h2>📸 خدمتنا</h2><div class="gallery">
 <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=500">
 <img src="https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=500">
 <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=500">
 <img src="https://images.unsplash.com/photo-1621605815971-fbc98d53ad31?w=500">
 </div></div>
-<div class="card"><h2>الأثمنة</h2>
+<div class="card"><h2>💈 الأثمنة</h2>
 <div class="price"><span>✂️ حلاقة</span><b>20 درهم</b></div>
 <div class="price"><span>🧔 لحية</span><b>15 درهم</b></div>
 <div class="price"><span>✂️🧔 حلاقة + لحية</span><b>25 درهم</b></div>
 <div class="price"><span>🎨 صباغة + حلاقة</span><b>120 درهم</b></div>
-<div class="price"><span>👑 VIP كامل</span><b>100 درهم</b></div>
+<div class="price"><span>👑 VIP كامل <span class="vip">الأكثر طلبا</span></span><b>100 درهم</b></div>
 </div>
-<div class="card"><h2>احجز دابا</h2>
+<div class="card"><h2>📅 احجز دابا</h2>
 <input id="name" placeholder="سميتك">
 <input id="phone" placeholder="رقم الهاتف ديالك">
 <select id="service"><option>حلاقة - 20 درهم</option><option>لحية - 15 درهم</option><option>حلاقة + لحية - 25 درهم</option><option>صباغة + حلاقة - 120 درهم</option><option>VIP - 100 درهم</option></select>
-<button class="btn" style="width:100%;border:none;cursor:pointer;font-size:17px" onclick="book()">تأكيد الحجز في واتساب</button>
+<button class="btn" style="width:100%;border:none;cursor:pointer;font-size:17px" onclick="book()">تأكيد الحجز في واتساب ✅</button>
 </div>
-<div class="card"><h2>فين كاينين؟</h2><p style="line-height:1.8;color:#ccc">BEJAAD - المغرب<br>محلولين كل نهار: 09:00 - 20:00<br>الهاتف: 0604203028</p></div>
+<div class="card"><h2>📍 فين كاينين؟</h2><p style="line-height:1.9;color:#ccc">BEJAAD - المغرب<br>🕐 محلولين كل نهار: <b style="color:#ffd700">09:00 - 20:00</b><br>📞 الهاتف: 0604203028</p></div>
 </div>
+<a class="sticky" href="https://wa.me/212604203028?text=سلام%20بغيت%20نحجز">احجز دابا في واتساب 💈</a>
 <footer>© 2026 حلاقة BARBER AGH - BEJAAD</footer>
 <script>
 function book(){
