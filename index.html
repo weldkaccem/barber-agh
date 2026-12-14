@@ -40,4 +40,27 @@ footer{text-align:center;padding:25px;color:#777}
 <div class="price"><span>✂️ حلاقة</span><b>20 درهم</b></div>
 <div class="price"><span>🧔 لحية</span><b>15 درهم</b></div>
 <div class="price"><span>✂️🧔 حلاقة + لحية</span><b>25 درهم</b></div>
-<div class="price"><span>🎨 صباغة + حلاقة</span><b
+<div class="price"><span>🎨 صباغة + حلاقة</span><b>120 درهم</b></div>
+<div class="price"><span>👑 VIP كامل</span><b>100 درهم</b></div>
+</div>
+<div class="card"><h2>احجز دابا</h2>
+<input id="name" placeholder="سميتك">
+<input id="phone" placeholder="رقم الهاتف ديالك">
+<select id="service"><option>حلاقة - 20 درهم</option><option>لحية - 15 درهم</option><option>حلاقة + لحية - 25 درهم</option><option>صباغة + حلاقة - 120 درهم</option><option>VIP - 100 درهم</option></select>
+<button class="btn" style="width:100%;border:none;cursor:pointer;font-size:17px" onclick="book()">تأكيد الحجز في واتساب</button>
+</div>
+<div class="card"><h2>فين كاينين؟</h2><p style="line-height:1.8;color:#ccc">BEJAAD - المغرب<br>محلولين كل نهار: 09:00 - 20:00<br>الهاتف: 0604203028</p></div>
+</div>
+<footer>© 2026 حلاقة BARBER AGH - BEJAAD</footer>
+<script>
+function book(){
+let n=document.getElementById('name').value;
+let p=document.getElementById('phone').value;
+let s=document.getElementById('service').value;
+if(!n||!p){alert('عافاك عمر سميتك و نمرتك');return;}
+let msg="سلام BARBER AGH، بغيت نحجز%0A%0Aالسمية: "+n+"%0Aالنمرة: "+p+"%0Aالخدمة: "+s;
+window.open("https://wa.me/212604203028?text="+msg);
+}
+</script>
+</body>
+</html>
