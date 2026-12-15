@@ -176,11 +176,11 @@ input:focus,select:focus{border-color:#e5c158}
 
 <label>نوع الخدمة</label>
 <select id="service" onchange="updateServiceInfo()">
-<option data-price="20 درهم" data-dur="25 دقيقة">حلاقة - 20 درهم</option>
-<option data-price="15 درهم" data-dur="15 دقيقة">لحية - 15 درهم</option>
-<option data-price="25 درهم" data-dur="35 دقيقة">حلاقة + لحية - 25 درهم</option>
-<option data-price="120 درهم" data-dur="60 دقيقة">صباغة + حلاقة - 120 درهم</option>
-<option data-price="100 درهم" data-dur="50 دقيقة">VIP - 100 درهم</option>
+<option value="حلاقة - 20 درهم" data-price="20 درهم" data-dur="25 دقيقة">حلاقة - 20 درهم</option>
+<option value="لحية - 15 درهم" data-price="15 درهم" data-dur="15 دقيقة">لحية - 15 درهم</option>
+<option value="حلاقة + لحية - 25 درهم" data-price="25 درهم" data-dur="35 دقيقة">حلاقة + لحية - 25 درهم</option>
+<option value="صباغة + حلاقة - 120 درهم" data-price="120 درهم" data-dur="60 دقيقة">صباغة + حلاقة - 120 درهم</option>
+<option value="VIP - 100 درهم" data-price="100 درهم" data-dur="50 دقيقة">VIP - 100 درهم</option>
 </select>
 <div class="service-summary" id="service-summary">
   <span id="sum-price">الثمن: 20 درهم</span>
@@ -190,7 +190,7 @@ input:focus,select:focus{border-color:#e5c158}
 <label>ملاحظة أو موديل الحلاقة (اختياري)</label>
 <input id="note" placeholder="مثال: ديغرادي / نفس الموديل...">
 
-<label>اليوم (7 أيام)</label>
+<label>اليوم (من 3 إلى 8 أيام)</label>
 <select id="day" onchange="renderSlots()"></select>
 
 <label>اختر الساعة المتاحة</label>
@@ -250,35 +250,51 @@ let selectedTime = "";
 let pendingBooking = null;
 let plainMessageText = "";
 
-function updateVisitCounter(){
-  let count = 0;
+function safeGetItem(key, fallback){
   try {
-    count = parseInt(localStorage.getItem("barber_agh_visits") || "0", 10) || 0;
+    const val = window.localStorage.getItem(key);
+    return val !== null ? val : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function safeSetItem(key, val){
+  try {
+    window.localStorage.setItem(key, val);
   } catch (e) {}
+}
+
+function safeRemoveItem(key){
+  try {
+    window.localStorage.removeItem(key);
+  } catch (e) {}
+}
+
+function updateVisitCounter(){
+  const count = parseInt(safeGetItem("barber_agh_visits", "0"), 10) || 0;
   document.getElementById("visit-counter").textContent = "حجوزاتك: " + count;
 }
 
 function incrementVisitCounter(){
-  let count = 0;
-  try {
-    count = parseInt(localStorage.getItem("barber_agh_visits") || "0", 10) || 0;
-    count += 1;
-    localStorage.setItem("barber_agh_visits", String(count));
-  } catch (e) {}
+  const current = parseInt(safeGetItem("barber_agh_visits", "0"), 10) || 0;
+  const next = current + 1;
+  safeSetItem("barber_agh_visits", String(next));
   updateVisitCounter();
-  return count;
+  return next;
 }
 
 function updateServiceInfo(){
   const sel = document.getElementById("service");
   const opt = sel.options[sel.selectedIndex];
-  document.getElementById("sum-price").textContent = "الثمن: " + opt.dataset.price;
-  document.getElementById("sum-dur").textContent = "المدة التقريبية: " + opt.dataset.dur;
+  if(!opt) return;
+  document.getElementById("sum-price").textContent = "الثمن: " + (opt.dataset.price || "");
+  document.getElementById("sum-dur").textContent = "المدة التقريبية: " + (opt.dataset.dur || "");
 }
 
 function getSavedBookings(){
   try {
-    return JSON.parse(localStorage.getItem("barber_agh_booked") || "{}");
+    return JSON.parse(safeGetItem("barber_agh_booked", "{}"));
   } catch (e) {
     return {};
   }
@@ -286,18 +302,14 @@ function getSavedBookings(){
 
 function saveBooking(dayKey, time){
   const saved = getSavedBookings();
-  if(!saved[dayKey]) saved[dayKey] = [];
+  if(!Array.isArray(saved[dayKey])) saved[dayKey] = [];
   if(!saved[dayKey].includes(time)) saved[dayKey].push(time);
-  try {
-    localStorage.setItem("barber_agh_booked", JSON.stringify(saved));
-  } catch (e) {}
+  safeSetItem("barber_agh_booked", JSON.stringify(saved));
 }
 
 function resetLocalBookings(){
-  try {
-    localStorage.removeItem("barber_agh_booked");
-    localStorage.removeItem("barber_agh_visits");
-  } catch (e) {}
+  safeRemoveItem("barber_agh_booked");
+  safeRemoveItem("barber_agh_visits");
   updateVisitCounter();
   renderSlots();
   alert("تم تفريغ الحجوزات التجريبية من هاد الجهاز");
@@ -306,18 +318,19 @@ function resetLocalBookings(){
 function getBookedForDay(dayKey){
   const saved = getSavedBookings();
   const manual = MANUAL_BOOKED[dayKey] || [];
-  const auto = saved[dayKey] || [];
+  const auto = Array.isArray(saved[dayKey]) ? saved[dayKey] : [];
   return Array.from(new Set([...manual, ...auto]));
 }
 
 function initDays(){
   const daySelect = document.getElementById("day");
+  if(!daySelect) return;
+
   const now = new Date();
-  const baseDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
   daySelect.innerHTML = "";
 
-  for(let i = 1; i <= 7; i++){
-    const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + i, 12, 0, 0);
+  for(let i = 3; i <= 8; i++){
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12, 0, 0);
 
     const dayName = DAYS_AR[d.getDay()];
     const dayNum = d.getDate();
@@ -326,7 +339,7 @@ function initDays(){
 
     const opt = document.createElement("option");
     opt.value = "day_" + i;
-    opt.textContent = "بعد " + i + " " + (i === 1 ? "يوم" : "أيام") + " (" + dayName + " " + dayNum + " " + monthName + " " + yearNum + ")";
+    opt.textContent = "بعد " + i + " أيام (" + dayName + " " + dayNum + " " + monthName + " " + yearNum + ")";
     opt.dataset.isFriday = (d.getDay() === 5) ? "1" : "0";
     opt.dataset.offset = String(i);
     daySelect.appendChild(opt);
@@ -349,6 +362,7 @@ function renderSlots(){
 
 function buildGrid(containerId, list, booked, closedEvening){
   const box = document.getElementById(containerId);
+  if(!box) return;
   box.innerHTML = "";
 
   list.forEach(time => {
@@ -385,8 +399,8 @@ function prepareBooking(){
   const daySelect = document.getElementById('day');
   const selectedOpt = daySelect.options[daySelect.selectedIndex];
   const dayKey = daySelect.value;
-  const d = selectedOpt.text;
-  const offset = parseInt(selectedOpt.dataset.offset || "1", 10);
+  const d = selectedOpt ? selectedOpt.text : "";
+  const offset = parseInt((selectedOpt && selectedOpt.dataset.offset) || "3", 10);
 
   document.getElementById('copied-msg').style.display = "none";
 
@@ -403,12 +417,7 @@ function prepareBooking(){
     return;
   }
 
-  let currentVisits = 0;
-  try {
-    currentVisits = (parseInt(localStorage.getItem("barber_agh_visits") || "0", 10) || 0) + 1;
-  } catch (e) {
-    currentVisits = 1;
-  }
+  const currentVisits = (parseInt(safeGetItem("barber_agh_visits", "0"), 10) || 0) + 1;
 
   plainMessageText =
     "سلام BARBER AGH، بغيت نحجز موعد:\n\n" +
@@ -459,9 +468,15 @@ function copyMessage(){
 function addToCalendar(){
   if(!pendingBooking) return;
   const parts = pendingBooking.time.split(":");
-  const start = new Date();
-  start.setDate(start.getDate() + pendingBooking.offset);
-  start.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
+  const now = new Date();
+  const start = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + pendingBooking.offset,
+    parseInt(parts[0], 10),
+    parseInt(parts[1], 10),
+    0
+  );
 
   const end = new Date(start.getTime() + 30 * 60000);
   const fmt = dt => dt.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
@@ -484,4 +499,21 @@ function addToCalendar(){
   a.href = url;
   a.download = "barber-agh-appointment.ics";
   a.click();
-  URL.revokeObject
+  URL.revokeObjectURL(url);
+}
+
+function shareSite(){
+  const txt = encodeURIComponent("احجز موعدك في صالون BARBER AGH بأبي الجعد: " + window.location.href);
+  window.open("https://wa.me/?text=" + txt, "_blank");
+}
+
+if(window.location.search.includes("admin=1")){
+  document.getElementById("admin-box").style.display = "block";
+}
+
+updateVisitCounter();
+updateServiceInfo();
+initDays();
+</script>
+</body>
+</html>
