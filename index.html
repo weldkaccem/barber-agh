@@ -71,6 +71,7 @@ input:focus,select:focus{border-color:#e5c158}
 .c-cal{background:#2a2b32;color:#fff;border:1px solid #3d3e48}
 .c-copy{background:#1a1b20;color:#e5c158;border:1px solid #786220}
 .c-edit{background:transparent;color:#e5c158;border:1px solid #e5c158}
+.c-cancel{background:#2a1414;color:#ff6b6b;border:1px solid #7a2424}
 .copied-msg{display:none;margin-top:8px;font-size:12px;color:#25d366;text-align:center;font-weight:bold}
 
 .share-btn{display:block;width:100%;margin-top:12px;background:#1a1b20;color:#e5c158;border:1px solid #2c2d35;padding:12px;border-radius:12px;font-size:14px;font-weight:bold;cursor:pointer}
@@ -190,7 +191,7 @@ input:focus,select:focus{border-color:#e5c158}
 <label>ملاحظة أو موديل الحلاقة (اختياري)</label>
 <input id="note" placeholder="مثال: ديغرادي / نفس الموديل...">
 
-<label>اليوم (من 3 إلى 8 أيام)</label>
+<label>اليوم والتاريخ (يتحدث تلقائياً)</label>
 <select id="day" onchange="renderSlots()"></select>
 
 <label>اختر الساعة المتاحة</label>
@@ -214,6 +215,7 @@ input:focus,select:focus{border-color:#e5c158}
     <button class="c-btn c-copy" type="button" onclick="copyMessage()">نسخ الرسالة</button>
     <button class="c-btn c-cal" type="button" onclick="addToCalendar()">حفظ في التقويم</button>
     <button class="c-btn c-edit" type="button" onclick="hideConfirm()">تعديل</button>
+    <button class="c-btn c-cancel" type="button" onclick="cancelSlotBooking()">إلغاء حجز الساعة</button>
   </div>
   <div class="copied-msg" id="copied-msg">تم نسخ ملخص الحجز ✓</div>
 </div>
@@ -249,6 +251,14 @@ const MONTHS_AR = [
 let selectedTime = "";
 let pendingBooking = null;
 let plainMessageText = "";
+
+function pad2(n){
+  return n < 10 ? "0" + n : String(n);
+}
+
+function formatIsoDate(d){
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+}
 
 function safeGetItem(key, fallback){
   try {
@@ -294,17 +304,47 @@ function updateServiceInfo(){
 
 function getSavedBookings(){
   try {
-    return JSON.parse(safeGetItem("barber_agh_booked", "{}"));
+    const raw = JSON.parse(safeGetItem("barber_agh_booked", "{}"));
+    return (raw && typeof raw === "object") ? raw : {};
   } catch (e) {
     return {};
   }
 }
 
-function saveBooking(dayKey, time){
+function cleanupPastBookings(){
+  const now = new Date();
+  const todayIso = formatIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0));
   const saved = getSavedBookings();
-  if(!Array.isArray(saved[dayKey])) saved[dayKey] = [];
-  if(!saved[dayKey].includes(time)) saved[dayKey].push(time);
+  const cleaned = {};
+
+  Object.keys(saved).forEach(key => {
+    if(/^\d{4}-\d{2}-\d{2}$/.test(key) && key >= todayIso && Array.isArray(saved[key])){
+      cleaned[key] = saved[key];
+    }
+  });
+
+  safeSetItem("barber_agh_booked", JSON.stringify(cleaned));
+  return cleaned;
+}
+
+function saveBooking(dateIso, time){
+  const saved = cleanupPastBookings();
+  if(!Array.isArray(saved[dateIso])) saved[dateIso] = [];
+  if(!saved[dateIso].includes(time)) saved[dateIso].push(time);
   safeSetItem("barber_agh_booked", JSON.stringify(saved));
+}
+
+function removeBooking(dateIso, time){
+  const saved = cleanupPastBookings();
+  if(!Array.isArray(saved[dateIso])) return;
+  saved[dateIso] = saved[dateIso].filter(t => t !== time);
+  safeSetItem("barber_agh_booked", JSON.stringify(saved));
+}
+
+function cancelSlotBooking(){
+  if(!pendingBooking) return;
+  removeBooking(pendingBooking.dateIso, pendingBooking.time);
+  renderSlots();
 }
 
 function resetLocalBookings(){
@@ -315,31 +355,33 @@ function resetLocalBookings(){
   alert("تم تفريغ الحجوزات التجريبية من هاد الجهاز");
 }
 
-function getBookedForDay(dayKey){
-  const saved = getSavedBookings();
-  const manual = MANUAL_BOOKED[dayKey] || [];
-  const auto = Array.isArray(saved[dayKey]) ? saved[dayKey] : [];
+function getBookedForDate(dateIso){
+  const saved = cleanupPastBookings();
+  const manual = MANUAL_BOOKED[dateIso] || [];
+  const auto = Array.isArray(saved[dateIso]) ? saved[dateIso] : [];
   return Array.from(new Set([...manual, ...auto]));
 }
 
 function initDays(){
+  cleanupPastBookings();
   const daySelect = document.getElementById("day");
   if(!daySelect) return;
 
   const now = new Date();
   daySelect.innerHTML = "";
 
-  for(let i = 3; i <= 8; i++){
+  for(let i = 0; i <= 6; i++){
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12, 0, 0);
-
+    const iso = formatIsoDate(d);
     const dayName = DAYS_AR[d.getDay()];
     const dayNum = d.getDate();
     const monthName = MONTHS_AR[d.getMonth()];
     const yearNum = d.getFullYear();
 
+    const relLabel = (i === 0) ? "اليوم" : (i === 1 ? "غدا" : ("بعد " + i + " أيام"));
     const opt = document.createElement("option");
-    opt.value = "day_" + i;
-    opt.textContent = "بعد " + i + " أيام (" + dayName + " " + dayNum + " " + monthName + " " + yearNum + ")";
+    opt.value = iso;
+    opt.textContent = relLabel + " • " + dayName + " " + dayNum + " " + monthName + " " + yearNum;
     opt.dataset.isFriday = (d.getDay() === 5) ? "1" : "0";
     opt.dataset.offset = String(i);
     daySelect.appendChild(opt);
@@ -349,10 +391,10 @@ function initDays(){
 
 function renderSlots(){
   const daySelect = document.getElementById("day");
-  const dayKey = daySelect.value;
+  const dateIso = daySelect.value;
   const selectedOpt = daySelect.options[daySelect.selectedIndex];
   const isFriday = selectedOpt && selectedOpt.dataset.isFriday === "1";
-  const booked = getBookedForDay(dayKey);
+  const booked = getBookedForDate(dateIso);
   selectedTime = "";
   hideConfirm();
 
@@ -398,9 +440,9 @@ function prepareBooking(){
   const note = document.getElementById('note').value.trim();
   const daySelect = document.getElementById('day');
   const selectedOpt = daySelect.options[daySelect.selectedIndex];
-  const dayKey = daySelect.value;
+  const dateIso = daySelect.value;
   const d = selectedOpt ? selectedOpt.text : "";
-  const offset = parseInt((selectedOpt && selectedOpt.dataset.offset) || "3", 10);
+  const offset = parseInt((selectedOpt && selectedOpt.dataset.offset) || "0", 10);
 
   document.getElementById('copied-msg').style.display = "none";
 
@@ -429,7 +471,7 @@ function prepareBooking(){
     "🏅 رقم الحجز للزبون: " + currentVisits +
     (note ? "\n📝 ملاحظة: " + note : "");
 
-  pendingBooking = { name: n, phone: p, service: s, dayText: d, time: selectedTime, offset: offset, dayKey: dayKey };
+  pendingBooking = { name: n, phone: p, service: s, dayText: d, time: selectedTime, offset: offset, dateIso: dateIso };
 
   document.getElementById('confirm-lines').innerHTML =
     "👤 <b>الاسم:</b> " + n + "<br>" +
@@ -444,7 +486,7 @@ function prepareBooking(){
   waLink.href = "https://wa.me/212604203028?text=" + encodeURIComponent(plainMessageText);
   waLink.style.display = "inline-block";
   waLink.onclick = function(){
-    saveBooking(dayKey, selectedTime);
+    saveBooking(dateIso, selectedTime);
     incrementVisitCounter();
     setTimeout(renderSlots, 400);
   };
