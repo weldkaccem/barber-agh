@@ -191,11 +191,11 @@ input:focus,select:focus{border-color:#e5c158}
 <label>ملاحظة أو موديل الحلاقة (اختياري)</label>
 <input id="note" placeholder="مثال: ديغرادي / نفس الموديل...">
 
-<label id="day-label">اليوم والتاريخ (أوتوماتيكي)</label>
+<label id="day-label">اليوم والتاريخ (7 أيام أوتوماتيكي)</label>
 <select id="day" onchange="renderSlots()"></select>
 
 <label>اختر الساعة المتاحة</label>
-<div class="period-title">الصباح (09:00 - 13:00)</div>
+<div class="period-title" id="morning-title">الصباح (09:00 - 13:00)</div>
 <div class="slots-grid" id="morning-slots"></div>
 
 <div class="period-title">العشية (15:00 - 20:00)</div>
@@ -371,12 +371,13 @@ function initDays(){
   const now = new Date();
   const isAfternoonAfter13 = now.getHours() >= 13;
   const startOffset = isAfternoonAfter13 ? 3 : 0;
-  const endOffset = isAfternoonAfter13 ? 8 : 6;
+  const totalDays = 7;
+  const endOffset = startOffset + totalDays - 1;
 
   if(dayLabel){
     dayLabel.textContent = isAfternoonAfter13
-      ? "اليوم (من 3 إلى 8 أيام - أوتوماتيكي بعد 13:00)"
-      : "اليوم (من اليوم حتى 6 أيام - أوتوماتيكي قبل 13:00)";
+      ? "اليوم (7 أيام أوتوماتيكي بعد 13:00)"
+      : "اليوم (7 أيام أوتوماتيكي قبل 13:00)";
   }
 
   daySelect.innerHTML = "";
@@ -405,11 +406,22 @@ function renderSlots(){
   const dateIso = daySelect.value;
   const selectedOpt = daySelect.options[daySelect.selectedIndex];
   const isFriday = selectedOpt && selectedOpt.dataset.isFriday === "1";
+  const offset = parseInt((selectedOpt && selectedOpt.dataset.offset) || "0", 10);
   const booked = getBookedForDate(dateIso);
+  const now = new Date();
+  const hideMorning = (now.getHours() >= 13) && (offset > 0);
+
   selectedTime = "";
   hideConfirm();
 
-  buildGrid("morning-slots", MORNING, booked, false);
+  const morningTitle = document.getElementById("morning-title");
+  const morningGrid = document.getElementById("morning-slots");
+  if(morningTitle) morningTitle.style.display = hideMorning ? "none" : "block";
+  if(morningGrid) morningGrid.style.display = hideMorning ? "none" : "grid";
+
+  if(!hideMorning){
+    buildGrid("morning-slots", MORNING, booked, false);
+  }
   buildGrid("evening-slots", EVENING, booked, isFriday);
 }
 
