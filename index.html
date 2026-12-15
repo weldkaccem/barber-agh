@@ -191,7 +191,7 @@ input:focus,select:focus{border-color:#e5c158}
 <label>ملاحظة أو موديل الحلاقة (اختياري)</label>
 <input id="note" placeholder="مثال: ديغرادي / نفس الموديل...">
 
-<label>اليوم والتاريخ (يتحدث تلقائياً)</label>
+<label id="day-label">اليوم والتاريخ (أوتوماتيكي)</label>
 <select id="day" onchange="renderSlots()"></select>
 
 <label>اختر الساعة المتاحة</label>
@@ -365,12 +365,23 @@ function getBookedForDate(dateIso){
 function initDays(){
   cleanupPastBookings();
   const daySelect = document.getElementById("day");
+  const dayLabel = document.getElementById("day-label");
   if(!daySelect) return;
 
   const now = new Date();
+  const isAfternoonAfter13 = now.getHours() >= 13;
+  const startOffset = isAfternoonAfter13 ? 3 : 0;
+  const endOffset = isAfternoonAfter13 ? 8 : 6;
+
+  if(dayLabel){
+    dayLabel.textContent = isAfternoonAfter13
+      ? "اليوم (من 3 إلى 8 أيام - أوتوماتيكي بعد 13:00)"
+      : "اليوم (من اليوم حتى 6 أيام - أوتوماتيكي قبل 13:00)";
+  }
+
   daySelect.innerHTML = "";
 
-  for(let i = 0; i <= 6; i++){
+  for(let i = startOffset; i <= endOffset; i++){
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12, 0, 0);
     const iso = formatIsoDate(d);
     const dayName = DAYS_AR[d.getDay()];
@@ -378,10 +389,10 @@ function initDays(){
     const monthName = MONTHS_AR[d.getMonth()];
     const yearNum = d.getFullYear();
 
-    const relLabel = (i === 0) ? "اليوم" : (i === 1 ? "غدا" : ("بعد " + i + " أيام"));
+    const prefix = (i === 0) ? "اليوم • " : (i === 1 ? "غدا • " : ("بعد " + i + " أيام • "));
     const opt = document.createElement("option");
     opt.value = iso;
-    opt.textContent = relLabel + " • " + dayName + " " + dayNum + " " + monthName + " " + yearNum;
+    opt.textContent = prefix + dayName + " " + dayNum + " " + monthName + " " + yearNum;
     opt.dataset.isFriday = (d.getDay() === 5) ? "1" : "0";
     opt.dataset.offset = String(i);
     daySelect.appendChild(opt);
