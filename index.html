@@ -35,11 +35,19 @@ body{background:#0a0a0a;color:#fff}
 
 .gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gallery img{width:100%;height:150px;object-fit:cover;border-radius:14px;background:#222;border:1px solid #2a2a2a}
+
+.loyalty-banner{background:linear-gradient(135deg,#1e1a0e,#151515);border:1px solid #8a6d00;border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.loyalty-banner b{color:#e5c158;font-size:14px;display:block}
+.loyalty-banner span{color:#bbb;font-size:12px}
+.loyalty-pill{background:#d4af37;color:#000;font-weight:800;font-size:12px;padding:6px 10px;border-radius:20px;white-space:nowrap}
+
 label{display:block;color:#aaa;font-size:13px;margin-top:12px;margin-bottom:6px;font-weight:bold}
 input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#222;color:#fff;font-size:16px;outline:none}
 input:focus,select:focus{border-color:#d4af37}
 
-/* شبكة اختيار الساعات */
+.service-summary{display:flex;justify-content:space-between;align-items:center;background:#1f1c12;border:1px solid #6b5619;border-radius:12px;padding:10px 14px;margin-top:8px;font-size:13px;color:#e5c158;font-weight:bold}
+.service-summary span.dur{color:#ccc;font-weight:normal}
+
 .period-title{font-size:13px;color:#d4af37;font-weight:bold;margin:10px 0 6px}
 .slots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .slot{background:#222;border:1px solid #383838;color:#fff;padding:10px 6px;border-radius:10px;font-size:13px;font-weight:bold;cursor:pointer;text-align:center;transition:0.15s;line-height:1.35}
@@ -50,7 +58,26 @@ input:focus,select:focus{border-color:#d4af37}
 .slot.closed{background:#1b1b1b;border-color:#2d2d2d;color:#777;cursor:not-allowed}
 .slot.closed span{display:block;font-size:11px;color:#ff453a;margin-top:2px}
 
-.book-btn{width:100%;background:#d4af37;color:#000;padding:16px;border:none;border-radius:14px;font-size:18px;font-weight:800;cursor:pointer;margin-top:16px}
+.policy-note{margin-top:12px;background:#161616;border-right:3px solid #d4af37;padding:10px 12px;border-radius:8px;font-size:12px;color:#bbb;line-height:1.6}
+
+.book-btn{width:100%;background:#d4af37;color:#000;padding:16px;border:none;border-radius:14px;font-size:18px;font-weight:800;cursor:pointer;margin-top:14px}
+
+.confirm-box{display:none;background:#1c1a13;border:1.5px solid #d4af37;border-radius:16px;padding:16px;margin-top:14px}
+.confirm-box h3{color:#d4af37;font-size:16px;margin-bottom:10px;text-align:center}
+.confirm-lines{font-size:14px;line-height:1.8;color:#eee;margin-bottom:12px}
+.confirm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.c-btn{flex:1;min-width:110px;padding:12px;border-radius:10px;border:none;font-weight:800;font-size:13px;cursor:pointer;text-align:center;text-decoration:none}
+.c-wa{background:#25d366;color:#000}
+.c-cal{background:#2a2a2a;color:#fff;border:1px solid #444}
+.c-copy{background:#222;color:#e5c158;border:1px solid #555}
+.c-edit{background:transparent;color:#d4af37;border:1px solid #d4af37}
+.copied-msg{display:none;margin-top:8px;font-size:12px;color:#25d366;text-align:center;font-weight:bold}
+
+.share-btn{display:block;width:100%;margin-top:12px;background:#1e1e24;color:#e5c158;border:1px solid #444;padding:12px;border-radius:12px;font-size:14px;font-weight:bold;cursor:pointer}
+
+.admin-box{display:none;margin-top:14px;padding:12px;border:1px dashed #ff6b6b;border-radius:12px;background:#1d1212;text-align:center}
+.admin-btn{background:#ff453a;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:13px}
+
 .sticky{position:fixed;bottom:12px;left:12px;right:12px;max-width:576px;margin:auto;background:#d4af37;color:#000;text-align:center;padding:15px;border-radius:14px;font-weight:800;font-size:18px;text-decoration:none;z-index:99;box-shadow:0 4px 20px rgba(0,0,0,0.8)}
 </style>
 </head>
@@ -132,6 +159,15 @@ input:focus,select:focus{border-color:#d4af37}
 </div>
 
 <div class="card" id="booking"><h2>احجز موعدك</h2>
+
+<div class="loyalty-banner">
+  <div>
+    <b>برنامج الزبناء الأوفياء</b>
+    <span>حافظ على مواعيدك واستفد من الأولوية وعروض خاصة</span>
+  </div>
+  <div class="loyalty-pill" id="visit-counter">زيارتك: 1</div>
+</div>
+
 <label>الاسم الكامل</label>
 <input id="name" placeholder="مثال: أمين">
 
@@ -139,13 +175,20 @@ input:focus,select:focus{border-color:#d4af37}
 <input id="phone" type="tel" placeholder="06XXXXXXXX">
 
 <label>نوع الخدمة</label>
-<select id="service">
-<option>حلاقة - 20 درهم</option>
-<option>لحية - 15 درهم</option>
-<option>حلاقة + لحية - 25 درهم</option>
-<option>صباغة + حلاقة - 120 درهم</option>
-<option>VIP - 100 درهم</option>
+<select id="service" onchange="updateServiceInfo()">
+<option data-price="20 درهم" data-dur="25 دقيقة">حلاقة - 20 درهم</option>
+<option data-price="15 درهم" data-dur="15 دقيقة">لحية - 15 درهم</option>
+<option data-price="25 درهم" data-dur="35 دقيقة">حلاقة + لحية - 25 درهم</option>
+<option data-price="120 درهم" data-dur="60 دقيقة">صباغة + حلاقة - 120 درهم</option>
+<option data-price="100 درهم" data-dur="50 دقيقة">VIP - 100 درهم</option>
 </select>
+<div class="service-summary" id="service-summary">
+  <span id="sum-price">الثمن: 20 درهم</span>
+  <span class="dur" id="sum-dur">المدة التقريبية: 25 دقيقة</span>
+</div>
+
+<label>ملاحظة أو موديل الحلاقة (اختياري)</label>
+<input id="note" placeholder="مثال: ديغرادي / نفس الموديل...">
 
 <label>اليوم (من 3 إلى 8 أيام)</label>
 <select id="day" onchange="renderSlots()"></select>
@@ -157,7 +200,31 @@ input:focus,select:focus{border-color:#d4af37}
 <div class="period-title">العشية (15:00 - 20:00)</div>
 <div class="slots-grid" id="evening-slots"></div>
 
-<button class="book-btn" onclick="book()">تأكيد الحجز عبر واتساب</button>
+<div class="policy-note">
+  عافاك احترم الوقت المختار وكون حاضر قبل الموعد بـ 10-15 دقيقة؛ في حالة التعطيل أو الإلغاء، خبرنا في واتساب قبل الوقت بمدة كافية.
+</div>
+
+<button class="book-btn" type="button" onclick="prepareBooking()">مراجعة وتأكيد الحجز</button>
+
+<div class="confirm-box" id="confirm-box">
+  <h3>ملخص الحجز ديالك</h3>
+  <div class="confirm-lines" id="confirm-lines"></div>
+  <div class="confirm-actions">
+    <a class="c-btn c-wa" id="wa-link" href="#" target="_blank">إرسال لواتساب</a>
+    <button class="c-btn c-copy" type="button" onclick="copyMessage()">نسخ الرسالة</button>
+    <button class="c-btn c-cal" type="button" onclick="addToCalendar()">حفظ في التقويم</button>
+    <button class="c-btn c-edit" type="button" onclick="hideConfirm()">تعديل</button>
+  </div>
+  <div class="copied-msg" id="copied-msg">تم نسخ ملخص الحجز ✓</div>
+</div>
+
+<button class="share-btn" type="button" onclick="shareSite()">🔗 بارطاجي رابط الصالون في واتساب</button>
+
+<div class="admin-box" id="admin-box">
+  <div style="font-size:12px;color:#ff8a8a;margin-bottom:8px">وضع الإدارة المحلي (يظهر عند إضافة ?admin=1 للرابط)</div>
+  <button class="admin-btn" type="button" onclick="resetLocalBookings()">تفريغ الحجوزات المحفوظة في هاد الجهاز</button>
+</div>
+
 <p style="text-align:center;line-height:1.9;color:#ccc;margin-top:16px;font-size:14px">
 الصباح: <b style="color:#d4af37">09:00 - 13:00</b> • العشية: <b style="color:#d4af37">15:00 - 20:00</b><br>
 🕌 الجمعة العشية: <b style="color:#ff453a">مغلق</b><br>
@@ -169,20 +236,73 @@ input:focus,select:focus{border-color:#d4af37}
 <a class="sticky" href="#booking">احجز موعدك دابا 📅</a>
 
 <script>
-// هنا كتحط الساعات المشدودة لكل يوم (مثال: "بعد 3 أيام": ["09:30", "16:00"])
-const BOOKED_SLOTS = {
-  "بعد 3 أيام": ["09:30", "16:00"],
-  "بعد 4 أيام": ["10:30", "17:00"],
-  "بعد 5 أيام": ["15:30"],
-  "بعد 6 أيام": [],
-  "بعد 7 أيام": ["11:00", "18:00"],
-  "بعد 8 أيام": []
-};
-
+const MANUAL_BOOKED = {};
 const MORNING = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30"];
 const EVENING = ["15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00", "19:30"];
 
 let selectedTime = "";
+let pendingBooking = null;
+let plainMessageText = "";
+
+function updateVisitCounter(){
+  let count = 0;
+  try {
+    count = parseInt(localStorage.getItem("barber_agh_visits") || "0", 10) || 0;
+  } catch (e) {}
+  document.getElementById("visit-counter").textContent = "حجوزاتك: " + count;
+}
+
+function incrementVisitCounter(){
+  let count = 0;
+  try {
+    count = parseInt(localStorage.getItem("barber_agh_visits") || "0", 10) || 0;
+    count += 1;
+    localStorage.setItem("barber_agh_visits", String(count));
+  } catch (e) {}
+  updateVisitCounter();
+  return count;
+}
+
+function updateServiceInfo(){
+  const sel = document.getElementById("service");
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById("sum-price").textContent = "الثمن: " + opt.dataset.price;
+  document.getElementById("sum-dur").textContent = "المدة التقريبية: " + opt.dataset.dur;
+}
+
+function getSavedBookings(){
+  try {
+    return JSON.parse(localStorage.getItem("barber_agh_booked") || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveBooking(dayKey, time){
+  const saved = getSavedBookings();
+  if(!saved[dayKey]) saved[dayKey] = [];
+  if(!saved[dayKey].includes(time)) saved[dayKey].push(time);
+  try {
+    localStorage.setItem("barber_agh_booked", JSON.stringify(saved));
+  } catch (e) {}
+}
+
+function resetLocalBookings(){
+  try {
+    localStorage.removeItem("barber_agh_booked");
+    localStorage.removeItem("barber_agh_visits");
+  } catch (e) {}
+  updateVisitCounter();
+  renderSlots();
+  alert("تم تفريغ الحجوزات التجريبية من هاد الجهاز");
+}
+
+function getBookedForDay(dayKey){
+  const saved = getSavedBookings();
+  const manual = MANUAL_BOOKED[dayKey] || [];
+  const auto = saved[dayKey] || [];
+  return Array.from(new Set([...manual, ...auto]));
+}
 
 function initDays(){
   const daySelect = document.getElementById("day");
@@ -196,9 +316,10 @@ function initDays(){
     const dayName = daysAr[d.getDay()];
     const dateStr = d.toLocaleDateString("fr-MA", {day:"2-digit", month:"2-digit"});
     const opt = document.createElement("option");
-    opt.value = "بعد " + i + " أيام";
+    opt.value = "day_" + i;
     opt.textContent = "بعد " + i + " أيام (" + dayName + " " + dateStr + ")";
     opt.dataset.isFriday = (d.getDay() === 5) ? "1" : "0";
+    opt.dataset.offset = String(i);
     daySelect.appendChild(opt);
   }
   renderSlots();
@@ -206,11 +327,12 @@ function initDays(){
 
 function renderSlots(){
   const daySelect = document.getElementById("day");
-  const dayVal = daySelect.value;
+  const dayKey = daySelect.value;
   const selectedOpt = daySelect.options[daySelect.selectedIndex];
   const isFriday = selectedOpt && selectedOpt.dataset.isFriday === "1";
-  const booked = BOOKED_SLOTS[dayVal] || [];
+  const booked = getBookedForDay(dayKey);
   selectedTime = "";
+  hideConfirm();
 
   buildGrid("morning-slots", MORNING, booked, false);
   buildGrid("evening-slots", EVENING, booked, isFriday);
@@ -239,37 +361,134 @@ function buildGrid(containerId, list, booked, closedEvening){
         document.querySelectorAll(".slot").forEach(el => el.classList.remove("selected"));
         btn.classList.add("selected");
         selectedTime = time;
+        hideConfirm();
       };
     }
     box.appendChild(btn);
   });
 }
 
-function book(){
-  let n = document.getElementById('name').value.trim();
-  let p = document.getElementById('phone').value.trim();
-  let s = document.getElementById('service').value;
-  let d = document.getElementById('day').options[document.getElementById('day').selectedIndex].text;
+function prepareBooking(){
+  const n = document.getElementById('name').value.trim();
+  const p = document.getElementById('phone').value.trim();
+  const s = document.getElementById('service').value;
+  const note = document.getElementById('note').value.trim();
+  const daySelect = document.getElementById('day');
+  const selectedOpt = daySelect.options[daySelect.selectedIndex];
+  const dayKey = daySelect.value;
+  const d = selectedOpt.text;
+  const offset = parseInt(selectedOpt.dataset.offset || "3", 10);
+
+  document.getElementById('copied-msg').style.display = "none";
 
   if(!n || !p){
-    alert('عافاك دخل سميتك ورقم الهاتف ديالك باش نأكدو الموعد');
+    document.getElementById('confirm-box').style.display = "block";
+    document.getElementById('confirm-lines').innerHTML = "<b style='color:#ff6b6b'>عافاك عمر السمية ورقم الهاتف ديالك قبل ما نأكدو الموعد.</b>";
+    document.getElementById('wa-link').style.display = "none";
     return;
   }
   if(!selectedTime){
-    alert('عافاك اختار ساعة متاحة من الساعات اللي لتحت');
+    document.getElementById('confirm-box').style.display = "block";
+    document.getElementById('confirm-lines').innerHTML = "<b style='color:#ff6b6b'>عافاك اختار ساعة متاحة من الساعات اللي الفوق.</b>";
+    document.getElementById('wa-link').style.display = "none";
     return;
   }
 
-  let m = "سلام BARBER AGH، بغيت نحجز موعد:%0A%0A"
-    + "👤 الاسم: " + n + "%0A"
-    + "📱 الهاتف: " + p + "%0A"
-    + "✂️ الخدمة: " + s + "%0A"
-    + "📅 اليوم: " + d + "%0A"
-    + "⏰ الساعة: " + selectedTime;
+  let currentVisits = 0;
+  try {
+    currentVisits = (parseInt(localStorage.getItem("barber_agh_visits") || "0", 10) || 0) + 1;
+  } catch (e) {
+    currentVisits = 1;
+  }
 
-  window.open("https://wa.me/212604203028?text=" + m, "_blank");
+  plainMessageText =
+    "سلام BARBER AGH، بغيت نحجز موعد:\n\n" +
+    "👤 الاسم: " + n + "\n" +
+    "📱 الهاتف: " + p + "\n" +
+    "✂️ الخدمة: " + s + "\n" +
+    "📅 اليوم: " + d + "\n" +
+    "⏰ الساعة: " + selectedTime + "\n" +
+    "🏅 رقم الحجز للزبون: " + currentVisits +
+    (note ? "\n📝 ملاحظة: " + note : "");
+
+  pendingBooking = { name: n, phone: p, service: s, dayText: d, time: selectedTime, offset: offset, dayKey: dayKey };
+
+  document.getElementById('confirm-lines').innerHTML =
+    "👤 <b>الاسم:</b> " + n + "<br>" +
+    "📱 <b>الهاتف:</b> " + p + "<br>" +
+    "✂️ <b>الخدمة:</b> " + s + "<br>" +
+    "📅 <b>اليوم:</b> " + d + "<br>" +
+    "⏰ <b>الساعة:</b> " + selectedTime + "<br>" +
+    "🏅 <b>حجز رقم:</b> " + currentVisits +
+    (note ? "<br>📝 <b>ملاحظة:</b> " + note : "");
+
+  const waLink = document.getElementById('wa-link');
+  waLink.href = "https://wa.me/212604203028?text=" + encodeURIComponent(plainMessageText);
+  waLink.style.display = "inline-block";
+  waLink.onclick = function(){
+    saveBooking(dayKey, selectedTime);
+    incrementVisitCounter();
+    setTimeout(renderSlots, 400);
+  };
+
+  document.getElementById('confirm-box').style.display = "block";
 }
 
+function hideConfirm(){
+  document.getElementById('confirm-box').style.display = "none";
+}
+
+function copyMessage(){
+  if(!plainMessageText) return;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(plainMessageText).then(() => {
+      document.getElementById('copied-msg').style.display = "block";
+    });
+  }
+}
+
+function addToCalendar(){
+  if(!pendingBooking) return;
+  const parts = pendingBooking.time.split(":");
+  const start = new Date();
+  start.setDate(start.getDate() + pendingBooking.offset);
+  start.setHours(parseInt(parts[0], 10), parseInt(parts[1], 10), 0, 0);
+
+  const end = new Date(start.getTime() + 30 * 60000);
+  const fmt = dt => dt.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "BEGIN:VEVENT",
+    "DTSTART:" + fmt(start),
+    "DTEND:" + fmt(end),
+    "SUMMARY:موعد حلاقة - BARBER AGH (" + pendingBooking.service + ")",
+    "LOCATION:أبي الجعد، المغرب",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "barber-agh-appointment.ics";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function shareSite(){
+  const txt = encodeURIComponent("احجز موعدك في صالون BARBER AGH بأبي الجعد: " + window.location.href);
+  window.open("https://wa.me/?text=" + txt, "_blank");
+}
+
+if(window.location.search.includes("admin=1")){
+  document.getElementById("admin-box").style.display = "block";
+}
+
+updateVisitCounter();
+updateServiceInfo();
 initDays();
 </script>
 </body>
