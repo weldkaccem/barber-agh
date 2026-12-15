@@ -190,7 +190,7 @@ input:focus,select:focus{border-color:#e5c158}
 <label>ملاحظة أو موديل الحلاقة (اختياري)</label>
 <input id="note" placeholder="مثال: ديغرادي / نفس الموديل...">
 
-<label>اليوم (من 3 إلى 8 أيام)</label>
+<label>اليوم (7 أيام)</label>
 <select id="day" onchange="renderSlots()"></select>
 
 <label>اختر الساعة المتاحة</label>
@@ -316,9 +316,8 @@ function initDays(){
   const baseDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
   daySelect.innerHTML = "";
 
-  for(let i = 3; i <= 8; i++){
-    const d = new Date(baseDate.getTime());
-    d.setDate(baseDate.getDate() + i);
+  for(let i = 1; i <= 7; i++){
+    const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + i, 12, 0, 0);
 
     const dayName = DAYS_AR[d.getDay()];
     const dayNum = d.getDate();
@@ -327,7 +326,7 @@ function initDays(){
 
     const opt = document.createElement("option");
     opt.value = "day_" + i;
-    opt.textContent = "بعد " + i + " أيام (" + dayName + " " + dayNum + " " + monthName + " " + yearNum + ")";
+    opt.textContent = "بعد " + i + " " + (i === 1 ? "يوم" : "أيام") + " (" + dayName + " " + dayNum + " " + monthName + " " + yearNum + ")";
     opt.dataset.isFriday = (d.getDay() === 5) ? "1" : "0";
     opt.dataset.offset = String(i);
     daySelect.appendChild(opt);
@@ -387,7 +386,7 @@ function prepareBooking(){
   const selectedOpt = daySelect.options[daySelect.selectedIndex];
   const dayKey = daySelect.value;
   const d = selectedOpt.text;
-  const offset = parseInt(selectedOpt.dataset.offset || "3", 10);
+  const offset = parseInt(selectedOpt.dataset.offset || "1", 10);
 
   document.getElementById('copied-msg').style.display = "none";
 
@@ -485,21 +484,4 @@ function addToCalendar(){
   a.href = url;
   a.download = "barber-agh-appointment.ics";
   a.click();
-  URL.revokeObjectURL(url);
-}
-
-function shareSite(){
-  const txt = encodeURIComponent("احجز موعدك في صالون BARBER AGH بأبي الجعد: " + window.location.href);
-  window.open("https://wa.me/?text=" + txt, "_blank");
-}
-
-if(window.location.search.includes("admin=1")){
-  document.getElementById("admin-box").style.display = "block";
-}
-
-updateVisitCounter();
-updateServiceInfo();
-initDays();
-</script>
-</body>
-</html>
+  URL.revokeObject
